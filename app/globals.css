@@ -3,21 +3,29 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --background: #f8fafc;   /* slate-50 — warm, airy page background */
+  --foreground: #0f172a;   /* slate-900 — crisp body text */
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: inherit;
+}
+
+@layer base {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea,
+  select {
+    color: #0f172a;           /* slate-900 */
+    background-color: #ffffff;
+    border-color: #cbd5e1;    /* slate-300 */
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #94a3b8;           /* slate-400 */
+  }
 }
 
 @layer utilities {
