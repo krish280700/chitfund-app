@@ -11,7 +11,7 @@ const ALL_PERMISSIONS = [
   { key: 'record_payment', label: 'Record Payment' },
 ];
 
-export default function SignupPage() {
+export default function AdminSignupPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
 

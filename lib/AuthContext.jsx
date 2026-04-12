@@ -19,18 +19,21 @@ function reducer(state, action) {
 export function AuthProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, { user: null, loading: true });
 
-  useEffect(() => {
-    fetch('/api/auth/me')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.data) {
-          dispatch({ type: 'SET_USER', payload: data.data });
-        } else {
-          dispatch({ type: 'CLEAR_USER' });
-        }
-      })
-      .catch(() => dispatch({ type: 'CLEAR_USER' }));
-  }, []);
+  async function fetchMe() {
+    try {
+      const res = await fetch('/api/auth/me');
+      const data = await res.json();
+      if (data?.data) {
+        dispatch({ type: 'SET_USER', payload: data.data });
+      } else {
+        dispatch({ type: 'CLEAR_USER' });
+      }
+    } catch {
+      dispatch({ type: 'CLEAR_USER' });
+    }
+  }
+
+  useEffect(() => { fetchMe(); }, []);
 
   const router = useRouter();
 
@@ -41,7 +44,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ ...state, logout }}>
+    <AuthContext.Provider value={{ ...state, logout, refreshUser: fetchMe }}>
       {children}
     </AuthContext.Provider>
   );

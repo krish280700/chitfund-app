@@ -202,7 +202,7 @@ export default function MembersPage() {
     setTimeout(() => setToast(''), 4000);
   }
 
-  if (loading) return <Spinner />;
+  if (loading) return <><Navbar /><Spinner /></>;
 
   if (!canManage) {
     return (
@@ -277,19 +277,21 @@ export default function MembersPage() {
                     <td className="px-4 py-3 text-slate-600">{m.phone}</td>
                     <td className="px-4 py-3 text-slate-600">{m.address?.city || '—'}</td>
                     <td className="px-4 py-3 text-slate-600">{m.createdBy?.name || '—'}</td>
-                    <td className="px-4 py-3 flex gap-3">
-                      <button
-                        onClick={() => openEdit(m)}
-                        className="text-teal-600 hover:underline text-sm"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        onClick={() => handleDelete(m)}
-                        className="text-red-500 hover:underline text-sm"
-                      >
-                        Delete
-                      </button>
+                    <td className="px-4 py-3">
+                      <div className="flex gap-3">
+                        <button
+                          onClick={() => openEdit(m)}
+                          className="text-teal-600 hover:underline text-sm"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => handleDelete(m)}
+                          className="text-red-500 hover:underline text-sm"
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

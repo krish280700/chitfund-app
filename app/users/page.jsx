@@ -228,7 +228,7 @@ export default function UsersPage() {
     }
   }
 
-  if (loading || fetching) return <Spinner />;
+  if (loading || fetching) return <><Navbar /><Spinner /></>;
 
   if (fetchError) {
     return (

@@ -50,6 +50,7 @@ function MembersTab({ chit, onChitUpdate }) {
   const [candidates, setCandidates] = useState([]);
   const [selected, setSelected] = useState(null);
   const [adding, setAdding] = useState(false);
+  const [addError, setAddError] = useState('');
   const [removeError, setRemoveError] = useState('');
   const debounceRef = useRef(null);
 
@@ -69,6 +70,7 @@ function MembersTab({ chit, onChitUpdate }) {
   async function handleAdd() {
     if (!selected) return;
     setAdding(true);
+    setAddError('');
     const res = await fetch(`/api/chits/${id}/members`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -82,6 +84,9 @@ function MembersTab({ chit, onChitUpdate }) {
       setSearch('');
       setSelected(null);
       setCandidates([]);
+      setAddError('');
+    } else {
+      setAddError(data.message || 'Could not add member.');
     }
   }
 
@@ -155,7 +160,7 @@ function MembersTab({ chit, onChitUpdate }) {
 
       <Modal
         isOpen={modalOpen}
-        onClose={() => { setModalOpen(false); setSearch(''); setSelected(null); setCandidates([]); }}
+        onClose={() => { setModalOpen(false); setSearch(''); setSelected(null); setCandidates([]); setAddError(''); }}
         title="Add Member"
       >
         <div className="space-y-4">
@@ -172,7 +177,7 @@ function MembersTab({ chit, onChitUpdate }) {
               {candidates.map((c) => (
                 <li
                   key={c._id}
-                  onClick={() => setSelected(c)}
+                  onClick={() => { setSelected(c); setAddError(''); }}
                   className={`px-4 py-2.5 cursor-pointer text-sm hover:bg-teal-50 ${selected?._id === c._id ? 'bg-teal-50 text-teal-700 font-medium' : 'text-slate-700'}`}
                 >
                   {c.name} — {c.phone}
@@ -185,6 +190,15 @@ function MembersTab({ chit, onChitUpdate }) {
             <p className="text-sm text-slate-600">
               Selected: <span className="font-medium text-slate-900">{selected.name}</span>
             </p>
+          )}
+
+          {addError && (
+            <div className="flex items-start gap-2 rounded-lg bg-red-50 border border-red-200 px-4 py-3">
+              <svg className="w-4 h-4 text-red-500 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+              </svg>
+              <p className="text-sm text-red-700">{addError}</p>
+            </div>
           )}
 
           <div className="flex justify-end">
@@ -414,6 +428,8 @@ export default function ChitDetailPage() {
   const [accessDenied, setAccessDenied] = useState(false);
   const [error, setError] = useState('');
   const [tab, setTab] = useState('members');
+  const [actionError, setActionError] = useState('');
+  const [actioning, setActioning] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -428,7 +444,33 @@ export default function ChitDetailPage() {
       .finally(() => setFetching(false));
   }, [user, id]);
 
-  if (loading || fetching) return <Spinner />;
+  async function handleStatusChange(newStatus) {
+    setActioning(true);
+    setActionError('');
+    const res = await fetch(`/api/chits/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: newStatus }),
+    });
+    const data = await res.json();
+    setActioning(false);
+    if (res.ok) setChit(data.data);
+    else setActionError(data.message || 'Failed to update status.');
+  }
+
+  async function handleDelete() {
+    if (!confirm(`Delete chit "${chit.name}"? All payment records will also be deleted. This cannot be undone.`)) return;
+    setActioning(true);
+    const res = await fetch(`/api/chits/${id}`, { method: 'DELETE' });
+    setActioning(false);
+    if (res.ok) router.replace('/chits');
+    else {
+      const data = await res.json();
+      setActionError(data.message || 'Failed to delete chit.');
+    }
+  }
+
+  if (loading || fetching) return <><Navbar /><Spinner /></>;
 
   if (accessDenied) {
     return (
@@ -477,10 +519,49 @@ export default function ChitDetailPage() {
 
         {/* Header card */}
         <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6">
-          <div className="flex items-start justify-between mb-4">
-            <h1 className="text-xl font-bold text-slate-900">{chit.name}</h1>
-            <Badge status={chit.status} />
+          <div className="flex items-start justify-between mb-4 gap-3 flex-wrap">
+            <div className="flex items-center gap-3 flex-wrap">
+              <h1 className="text-xl font-bold text-slate-900">{chit.name}</h1>
+              <Badge status={chit.status} />
+            </div>
+            <div className="flex items-center gap-2 flex-wrap">
+              {chit.status === 'active' && (
+                <button
+                  onClick={() => handleStatusChange('inactive')}
+                  disabled={actioning}
+                  className="text-xs font-medium px-3 py-1.5 rounded-lg border border-orange-300 text-orange-600 hover:bg-orange-50 disabled:opacity-50 transition-colors"
+                >
+                  Mark Inactive
+                </button>
+              )}
+              {chit.status === 'inactive' && (
+                <button
+                  onClick={() => handleStatusChange('active')}
+                  disabled={actioning}
+                  className="text-xs font-medium px-3 py-1.5 rounded-lg border border-teal-300 text-teal-600 hover:bg-teal-50 disabled:opacity-50 transition-colors"
+                >
+                  Mark Active
+                </button>
+              )}
+              {chit.status !== 'completed' && (
+                <button
+                  onClick={() => handleStatusChange('completed')}
+                  disabled={actioning}
+                  className="text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50 disabled:opacity-50 transition-colors"
+                >
+                  Mark Completed
+                </button>
+              )}
+              <button
+                onClick={handleDelete}
+                disabled={actioning}
+                className="text-xs font-medium px-3 py-1.5 rounded-lg border border-red-300 text-red-600 hover:bg-red-50 disabled:opacity-50 transition-colors"
+              >
+                Delete
+              </button>
+            </div>
           </div>
+          {actionError && <p className="text-xs text-red-500 mb-3">{actionError}</p>}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 text-sm">
             <div>
               <p className="text-xs text-slate-500 font-medium">Chit Value</p>

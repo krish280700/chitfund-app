@@ -45,7 +45,7 @@ export default function SettingsPage() {
     }
   }
 
-  if (loading || fetching) return <Spinner />;
+  if (loading || fetching) return <><Navbar /><Spinner /></>;
 
   return (
     <>

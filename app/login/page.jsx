@@ -1,12 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/AuthContext';
 
 export default function LoginPage() {
-  const { user, loading } = useAuth();
+  const { user, loading, refreshUser } = useAuth();
   const router = useRouter();
 
   const [email, setEmail] = useState('');
@@ -37,6 +36,7 @@ export default function LoginPage() {
         return;
       }
 
+      await refreshUser();
       router.push('/dashboard');
     } catch {
       setError('Something went wrong. Please try again.');
@@ -99,12 +99,6 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-500">
-          Don&apos;t have an account?{' '}
-          <Link href="/signup" className="text-teal-600 hover:underline font-medium">
-            Sign up
-          </Link>
-        </p>
       </div>
     </div>
   );

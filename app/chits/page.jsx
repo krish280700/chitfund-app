@@ -34,7 +34,7 @@ export default function ChitsPage() {
       .finally(() => setFetching(false));
   }, [user]);
 
-  if (loading || fetching) return <Spinner />;
+  if (loading || fetching) return <><Navbar /><Spinner /></>;
 
   if (error) {
     return (

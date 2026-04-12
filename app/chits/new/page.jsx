@@ -70,7 +70,7 @@ export default function NewChitPage() {
     router.push(`/chits/${data.data._id}`);
   }
 
-  if (loading) return <Spinner />;
+  if (loading) return <><Navbar /><Spinner /></>;
 
   if (!canCreate) {
     router.replace('/chits');
@@ -80,7 +80,7 @@ export default function NewChitPage() {
   return (
     <>
       <Navbar />
-      <main className="max-w-lg mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      <main className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
         <div className="flex items-center gap-3 mb-8">
           <button onClick={() => router.push('/chits')} className="text-sm text-slate-500 hover:text-slate-700">
             ← Back
@@ -90,7 +90,7 @@ export default function NewChitPage() {
 
         <form onSubmit={handleSubmit} className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
 
-          {/* Chit Name */}
+          {/* Chit Name — full width */}
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">
               Chit Name <span className="text-red-500">*</span>
@@ -105,75 +105,77 @@ export default function NewChitPage() {
             />
           </div>
 
-          {/* Chit Value */}
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              Chit Value (₹) <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="number"
-              required
-              min="1"
-              value={chitValue}
-              onChange={(e) => setChitValue(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-              placeholder="e.g. 120000"
-            />
-          </div>
-
-          {/* Duration */}
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              Duration (months) <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="number"
-              required
-              min="1"
-              value={duration}
-              onChange={(e) => setDuration(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-              placeholder="e.g. 12"
-            />
-          </div>
-
-          {/* Max Members */}
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              Max Members
-              <span className="ml-1.5 text-xs font-normal text-slate-400">(optional)</span>
-            </label>
-            <input
-              type="number"
-              min="1"
-              value={maxMembers}
-              onChange={(e) => setMaxMembers(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-              placeholder="e.g. 20 — leave blank for no limit"
-            />
-          </div>
-
-          {/* Managed By — Super Admin only */}
-          {user?.role === 'super_admin' && (
+          {/* Chit Value + Duration — side by side on sm+ */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">
-                Managed By
-                <span className="ml-1.5 text-xs font-normal text-slate-400">(defaults to you)</span>
+                Chit Value (₹) <span className="text-red-500">*</span>
               </label>
-              <select
-                value={managedBy}
-                onChange={(e) => setManagedBy(e.target.value)}
+              <input
+                type="number"
+                required
+                min="1"
+                value={chitValue}
+                onChange={(e) => setChitValue(e.target.value)}
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-              >
-                <option value="">— Super Admin (you) —</option>
-                {admins.map((a) => (
-                  <option key={a._id} value={a._id}>
-                    {a.name} ({a.email})
-                  </option>
-                ))}
-              </select>
+                placeholder="e.g. 120000"
+              />
             </div>
-          )}
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Duration (months) <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="number"
+                required
+                min="1"
+                value={duration}
+                onChange={(e) => setDuration(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                placeholder="e.g. 12"
+              />
+            </div>
+          </div>
+
+          {/* Max Members + Managed By — side by side on sm+ */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Max Members
+                <span className="ml-1.5 text-xs font-normal text-slate-400">(optional)</span>
+              </label>
+              <input
+                type="number"
+                min="1"
+                value={maxMembers}
+                onChange={(e) => setMaxMembers(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                placeholder="Leave blank for no limit"
+              />
+            </div>
+
+            {/* Managed By — Super Admin only */}
+            {user?.role === 'super_admin' && (
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Managed By
+                  <span className="ml-1.5 text-xs font-normal text-slate-400">(defaults to you)</span>
+                </label>
+                <select
+                  value={managedBy}
+                  onChange={(e) => setManagedBy(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                >
+                  <option value="">— Super Admin (you) —</option>
+                  {admins.map((a) => (
+                    <option key={a._id} value={a._id}>
+                      {a.name} ({a.email})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
 
           {/* Live preview */}
           <div className="bg-teal-50 rounded-lg px-4 py-3">

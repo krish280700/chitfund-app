@@ -137,7 +137,7 @@ export default function MemberDetailPage() {
       .finally(() => setFetching(false));
   }, [user, id]);
 
-  if (loading || fetching) return <Spinner />;
+  if (loading || fetching) return <><Navbar /><Spinner /></>;
 
   if (error) {
     return (
