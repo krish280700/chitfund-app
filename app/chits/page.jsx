@@ -6,6 +6,7 @@ import { useRequireAuth } from '@/lib/useRequireAuth';
 import Navbar from '@/app/components/Navbar';
 import Spinner from '@/app/components/Spinner';
 import Badge from '@/app/components/Badge';
+import { fetchWithRetry } from '@/lib/fetchWithRetry';
 
 function formatINR(value) {
   return Number(value).toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
@@ -22,9 +23,10 @@ export default function ChitsPage() {
     user?.role === 'super_admin' ||
     (Array.isArray(user?.permissions) && user.permissions.includes('create_chit'));
 
-  useEffect(() => {
-    if (!user) return;
-    fetch('/api/chits')
+  function loadChits() {
+    setFetching(true);
+    setError('');
+    fetchWithRetry('/api/chits')
       .then((r) => {
         if (!r.ok) throw new Error('Failed to load chits');
         return r.json();
@@ -32,6 +34,11 @@ export default function ChitsPage() {
       .then((data) => setChits(data.data ?? []))
       .catch((err) => setError(err.message || 'Failed to load chits.'))
       .finally(() => setFetching(false));
+  }
+
+  useEffect(() => {
+    if (!user) return;
+    loadChits();
   }, [user]);
 
   if (loading || fetching) return <><Navbar /><Spinner /></>;
@@ -40,8 +47,14 @@ export default function ChitsPage() {
     return (
       <>
         <Navbar />
-        <main className="max-w-5xl mx-auto px-6 py-20 text-center">
+        <main className="max-w-5xl mx-auto px-6 py-20 text-center space-y-3">
           <p className="text-red-500 text-sm">{error}</p>
+          <button
+            onClick={loadChits}
+            className="text-sm text-teal-600 hover:underline"
+          >
+            Try again
+          </button>
         </main>
       </>
     );

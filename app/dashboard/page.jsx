@@ -6,6 +6,7 @@ import { useRequireAuth } from '@/lib/useRequireAuth';
 import Navbar from '@/app/components/Navbar';
 import Spinner from '@/app/components/Spinner';
 import Badge from '@/app/components/Badge';
+import { fetchWithRetry } from '@/lib/fetchWithRetry';
 
 function formatINR(value) {
   return Number(value).toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
@@ -59,9 +60,9 @@ export default function DashboardPage() {
     setError('');
     try {
       const [chitsRes, usersRes, membersRes] = await Promise.all([
-        fetch('/api/chits'),
-        fetch('/api/users'),
-        fetch('/api/members'),
+        fetchWithRetry('/api/chits'),
+        fetchWithRetry('/api/users'),
+        fetchWithRetry('/api/members'),
       ]);
 
       if (!chitsRes.ok || !usersRes.ok || !membersRes.ok) {
@@ -79,7 +80,7 @@ export default function DashboardPage() {
 
       const paymentResults = await Promise.all(
         chits.map((chit) =>
-          fetch(`/api/chits/${chit._id}/payments`).then((r) => r.json())
+          fetchWithRetry(`/api/chits/${chit._id}/payments`).then((r) => r.json())
         )
       );
 
@@ -113,7 +114,7 @@ export default function DashboardPage() {
     setFetching(true);
     setError('');
     try {
-      const res = await fetch('/api/chits');
+      const res = await fetchWithRetry('/api/chits');
       if (!res.ok) throw new Error('Failed to load dashboard data');
       const data = await res.json();
       const chits = data.data ?? [];
